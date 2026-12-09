@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0d10" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="description" content="Ash & Banner: watch a frontier war unfold and nudge it as a god." />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <title>ASH &amp; BANNER</title>
+    <script type="module" crossorigin src="./assets/index-Cjarw-M1.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DmJXUrrX.css">
+  </head>
+  <body class="m-body">
+    <!-- Shown until the game has loaded. -->
+    <div id="m-splash" class="m-splash">
+      <div class="m-splash-title">ASH &amp; BANNER</div>
+      <div id="m-splash-msg" class="m-splash-msg">Loading…</div>
+    </div>
+
+    <div id="app" class="m-app">
+      <!-- Top bar: the same parts as the desktop bar; the rest of its buttons live in the menu. -->
+      <header class="top-bar m-top">
+        <div class="clock-hud">
+          <span id="hud-clock">Day 1 • 06:00</span>
+          <span id="hud-act" class="pill">Act I</span>
+          <span id="hud-season" class="pill">Tempered Spring</span>
+          <span id="hud-omen" class="pill omen-pill hidden">Omen</span>
+          <span id="hud-winner" class="pill winner-pill hidden">Victor</span>
+        </div>
+        <div class="m-top-row">
+          <div class="btn-group speed-controls">
+            <button data-speed="0" id="btn-pause" title="Pause">❚❚</button>
+            <button data-speed="0.5" title="Slow motion">½</button>
+            <button data-speed="1" class="active" title="Normal speed">1x</button>
+            <button data-speed="2" title="Double speed">2x</button>
+            <button data-speed="4" title="Fast forward">4x</button>
+            <button data-speed="8" title="Fastest">8x</button>
+          </div>
+          <span id="dock-salvage" class="salvage-badge m-providence" title="Providence: what your god powers cost. It grows every day.">Providence: 600</span>
+          <button id="m-btn-menu" class="m-icon-btn" type="button" title="Menu">☰</button>
+        </div>
+        <div class="tug-wrap" title="Frontier Territory & Balance of Power">
+          <div class="tug-bar">
+            <div id="tug-empire" class="tug-seg emp" style="width: 45%"></div>
+            <div id="tug-independent" class="tug-seg ind" style="width: 10%"></div>
+            <div id="tug-compact" class="tug-seg reb" style="width: 45%"></div>
+          </div>
+          <div id="tug-label" class="tug-label">Territory</div>
+        </div>
+        <div class="sub-bar m-sub">
+          <div id="hud-war-strip" class="war-strip" aria-label="War Council status">
+            <button id="hud-war-emp" type="button" class="war-pill war-pill-emp">👑 Empire</button>
+            <button id="hud-war-reb" type="button" class="war-pill war-pill-reb">👑 Rebellion</button>
+            <button id="hud-war-outlaw" type="button" class="war-pill war-pill-outlaw hidden">☠ Warlord</button>
+            <button id="hud-war-relic" type="button" class="war-pill war-pill-relic hidden">✦ Grand Inquisitor</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace m-workspace">
+        <div id="canvas-wrap" class="canvas-wrap">
+          <div id="watchlist-overlay" class="watchlist-overlay"></div>
+          <div class="hud-top-right">
+            <div id="toast-stack" class="toast-stack"></div>
+          </div>
+          <div id="cursor-tooltip" class="cursor-tooltip hidden"></div>
+          <!-- Live battle view HUD (watch only on the phone). -->
+          <div id="battle-hud" class="battle-hud hidden"></div>
+        </div>
+
+        <!-- God powers: the desktop command dock, Observer half only. -->
+        <div id="command-dock" class="command-dock m-dock">
+          <div class="dock-header">
+            <span id="dock-chosen-name" class="pill">God Observer</span>
+            <button id="btn-pin-selected" title="Pin the selected squad to the watchlist">📌 Pin</button>
+            <button id="btn-chosen" class="m-hidden" tabindex="-1">Chosen</button>
+          </div>
+          <div id="dock-observer-group" class="dock-actions">
+            <button id="btn-sponsor" title="150 Providence: resupply rations, heal and +80 XP for the selected squad">Sponsor 150</button>
+            <button id="btn-obs-bless" title="150 Providence: bless a squad champion, unseal a capital vault relic or make a town prosper">Bless 150</button>
+            <button id="btn-obs-emp" title="150 Providence: send Empire warhosts at the selected town, bridgehead or lair">Empire → 150</button>
+            <button id="btn-obs-reb" title="150 Providence: send Compact warhosts at the selected town, bridgehead or lair">Compact → 150</button>
+            <button id="btn-obs-crisis" title="180 Providence: a yokai surge, bandit raid or loyalist uprising at the selected place">Surge 180</button>
+          </div>
+          <div id="dock-chosen-group" class="dock-actions m-hidden">
+            <button id="btn-trump">Trump</button>
+            <button id="btn-sub-patrol">Patrol</button>
+            <button id="btn-sub-pass">Pass</button>
+            <button id="btn-sub-escort">Escort</button>
+            <button data-siege-policy="ANNEX_AND_HOLD" class="active">Annex</button>
+            <button data-siege-policy="SACK_AND_WITHDRAW">Sack</button>
+            <button data-siege-policy="HAND_OVER">Hand Over</button>
+          </div>
+        </div>
+
+        <!-- Bottom sheet: the desktop side drawer, pulled up from the bottom. -->
+        <aside id="dossier-drawer" class="inspector-drawer m-sheet" data-m-sheet="peek">
+          <button id="m-sheet-handle" class="m-sheet-handle" type="button" aria-label="Show more or less"><i></i></button>
+          <div class="drawer-tabs">
+            <button data-dossier-tab="inspector" class="active">Inspect</button>
+            <button data-dossier-tab="chronicle">Chronicle</button>
+            <button data-dossier-tab="legends">Legends</button>
+            <button data-dossier-tab="nemesis">Nemesis</button>
+            <button data-dossier-tab="relics">Relics</button>
+            <button data-dossier-tab="dictionary">Library</button>
+            <button data-dossier-tab="contracts" class="m-hidden">Contracts</button>
+            <button data-dossier-tab="company" class="m-hidden">Company</button>
+            <button id="btn-drawer-collapse" type="button" class="drawer-collapse-btn m-hidden">▸</button>
+          </div>
+          <div id="inspector-body" class="drawer-scroll inspector-body">Tap a battle, squad, town, crossing, clearing or lair on the map.</div>
+          <div id="contracts-body" class="drawer-scroll hidden"></div>
+          <div id="company-body" class="drawer-scroll hidden"></div>
+          <div id="legends-body" class="drawer-scroll hidden"></div>
+          <div id="nemesis-body" class="drawer-scroll hidden"></div>
+          <div id="relics-body" class="drawer-scroll hidden"></div>
+          <div id="chronicle-panel-body" class="drawer-chronicle hidden">
+            <div class="chron-filters">
+              <button data-chron-filter="ALL" class="active">All</button>
+              <button data-chron-filter="WAR">War</button>
+              <button data-chron-filter="RELIC">Relic</button>
+              <button data-chron-filter="ECONOMY">Econ</button>
+              <button data-chron-filter="OUTLAW">Outlaw</button>
+              <button data-chron-filter="SAFEGUARD">Guard</button>
+            </div>
+            <div id="chronicle-list" class="chronicle-list"></div>
+          </div>
+          <div id="dictionary-panel-body" class="drawer-chronicle hidden">
+            <div class="dict-search-wrap">
+              <input id="dictionary-search" type="text" placeholder="Search the Library…" />
+            </div>
+            <button type="button" class="dict-open-lib" data-lib="">📖 Open the full Library</button>
+            <div id="dictionary-list" class="chronicle-list"></div>
+          </div>
+        </aside>
+        <button id="btn-drawer-expand" type="button" class="drawer-expand-pill m-hidden">Inspect</button>
+      </main>
+
+      <!-- Menu: the desktop top bar's other buttons, the map layers and lenses, and the legend. -->
+      <div id="m-menu" class="m-menu hidden" role="dialog" aria-label="Menu">
+        <div class="m-menu-panel">
+          <div class="m-menu-head">
+            <div>
+              <div class="m-menu-title">ASH &amp; BANNER</div>
+              <div class="m-menu-sub">God Observer • <span id="brand-seed" class="brand-tag">ash-and-banner-001</span></div>
+            </div>
+            <button id="m-menu-close" class="m-icon-btn" type="button" aria-label="Close menu">✕</button>
+          </div>
+
+          <div class="m-menu-sec">World</div>
+          <div class="btn-group agency-controls m-grid">
+            <button id="btn-menu" type="button">🌍 New world</button>
+            <button id="btn-briefing" type="button">📜 Briefing</button>
+            <button id="btn-library" type="button">📖 Library</button>
+            <button id="m-btn-fit" type="button">🗺 Whole map</button>
+          </div>
+
+          <div class="m-menu-sec">Saves <span id="m-save-note" class="m-muted"></span></div>
+          <div class="btn-group save-controls m-grid">
+            <button id="btn-save" type="button">💾 Save now</button>
+            <button id="btn-load" type="button">↺ Load save</button>
+            <button id="btn-export" type="button">⇪ Export file</button>
+            <button id="btn-import" type="button">⇩ Import file</button>
+            <input id="file-import" type="file" accept=".json,.gz,application/json,application/gzip" class="hidden" />
+          </div>
+
+          <div class="m-menu-sec">Battles</div>
+          <div class="btn-group slot-controls m-grid3" title="Attack Slots per defender">
+            <span class="ctrl-label m-hidden">Slots</span>
+            <button data-slot="1">1x Duel</button>
+            <button data-slot="3" class="active">3x Flank</button>
+            <button data-slot="5">5x Envelop</button>
+          </div>
+          <div class="m-grid">
+            <button id="m-btn-slowmo" type="button">Slow-mo when watching</button>
+          </div>
+
+          <div class="m-menu-sec">Lenses</div>
+          <div id="lens-toolbar" class="lens-toolbar m-grid">
+            <button id="btn-lens-v">Supply</button>
+            <button id="btn-lens-b">Blood</button>
+            <button id="btn-lens-n">Relics</button>
+            <button id="btn-lens-alt">Tactical</button>
+            <button id="btn-war-markers">War Marks</button>
+            <button id="btn-lens-fog">Fog</button>
+            <button id="btn-poi-size">Landmarks</button>
+          </div>
+
+          <div class="m-menu-sec">Map layers</div>
+          <div class="layer-toggles m-layers">
+            <label><input type="checkbox" id="lyr-territory" checked /> Territory</label>
+            <label><input type="checkbox" id="lyr-biomes" checked /> Biomes</label>
+            <label><input type="checkbox" id="lyr-roads" checked /> Roads</label>
+            <label><input type="checkbox" id="lyr-blood" checked /> Blood roads</label>
+            <label><input type="checkbox" id="lyr-smuggling" checked /> Smuggling</label>
+            <label><input type="checkbox" id="lyr-clearings" checked /> Clearings &amp; lairs</label>
+            <label><input type="checkbox" id="lyr-squads" checked /> Squads</label>
+          </div>
+
+          <div class="m-menu-sec">Sound &amp; view</div>
+          <div class="btn-group view-controls m-grid">
+            <button id="btn-mute" type="button">🔊 Sound</button>
+            <button id="btn-focus" type="button">Focus lock</button>
+          </div>
+
+          <div class="m-menu-sec">Population</div>
+          <div id="hud-pop" class="pop-summary m-pop">…</div>
+
+          <div class="m-menu-sec">Legend</div>
+          <div class="unit-legend-overlay m-legend">
+            <div class="legend-body">
+              <span class="leg-item leg-faction" style="color:#7ab8ff"><i class="leg-dot" style="background:#3b7dd8"></i><span id="leg-fac-empire">Empire</span></span>
+              <span class="leg-item leg-faction" style="color:#6ee79e"><i class="leg-dot" style="background:#36a866"></i><span id="leg-fac-rebellion">Compact</span></span>
+              <span class="leg-item leg-faction" style="color:#ff8080"><i class="leg-dot" style="background:#d94242"></i><span id="leg-fac-outlaw">Outlaws</span></span>
+              <span class="leg-item leg-faction" style="color:#c89eff"><i class="leg-dot" style="background:#9d65e0"></i><span id="leg-fac-hunter">Hunters</span></span>
+              <span class="leg-break"></span>
+              <span class="leg-item"><i class="leg-shape leg-shield"></i>⚔ Warband</span>
+              <span class="leg-item"><i class="leg-shape leg-diamond"></i>🛡 Patrol / 🔭 Scouts</span>
+              <span class="leg-item"><i class="leg-shape leg-capsule"></i>📦 Caravan / ⛓ Train / ⚡ Smuggler</span>
+              <span class="leg-item"><i class="leg-shape leg-spike"></i>☠ Bandits / 👑 Kingpin</span>
+              <span class="leg-item"><i class="leg-shape leg-star"></i>✦ Hunters</span>
+              <span class="leg-break"></span>
+              <span class="leg-item"><i class="leg-road leg-hw"></i>Paved Hwy</span>
+              <span class="leg-item"><i class="leg-road leg-flank"></i>Military Rd</span>
+              <span class="leg-item"><i class="leg-road leg-lat"></i>Cart Lane</span>
+              <span class="leg-item"><i class="leg-road leg-smug"></i>Smuggle</span>
+              <span class="leg-item" style="color:#9ad1ff">🗼 Scout Tower</span>
+              <span class="leg-item" style="color:#e6c994">⛩ Bridgehead</span>
+            </div>
+          </div>
+
+          <div class="m-menu-sec">Touch controls</div>
+          <div class="m-help">
+            Drag to move the map, pinch to zoom. Tap anything to see it in the panel below; double-tap a battle to watch it.
+            Pick a squad or place, then use a power on the bar above the panel. Pull the panel up with its handle.
+          </div>
+          <div class="m-version" id="m-version"></div>
+        </div>
+      </div>
+
+      <div id="title-screen-overlay" class="intro-overlay hidden"></div>
+      <div id="briefing-modal-overlay" class="intro-overlay hidden"></div>
+    </div>
+
+  </body>
+</html>
